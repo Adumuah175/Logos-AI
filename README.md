@@ -1,37 +1,42 @@
 # Logos AI
 
-A conversational AI workspace and multi-route automation assistant built with a clean web chat interface (`index.html`) connected to an **n8n** backend workflow orchestrated with **Groq** and **SerpApi**.
+**AI Automation & Multi-Route Conversational Workspace**  
+A single-file web chat frontend (`index.html`) paired with an **n8n** backend orchestration workflow powered by **Groq** and **SerpApi**, engineered for clean Markdown/table rendering, client-side document/image handling, and reliable mobile readability.
 
-Logos AI supports conversational Q&A, live web-assisted responses, client-side PDF/text/image attachment preparation (`PDF.js` + `Ctrl+V` paste support), quick-action prompt chips, and clean rendering of Markdown and structured tables across desktop and mobile screens.
-
----
-
-## Key Features
-
-* **Conversational & Search-Enabled Assistant:** Handles general Q&A and web-backed queries through an n8n webhook agent pipeline powered by Groq and SerpApi.
-* **Client-Side File & Image Handling:**
-  * Extracts text locally from PDF files using `PDF.js` and reads text/document files (`.txt`, `.md`, `.csv`, `.json`, `.log`) before sending payloads.
-  * Supports image file selection and clipboard paste (`Ctrl+V`) with instant thumbnail previews and base64 payload fields.
-* **Clean Markdown & Mobile-Safe Formatting:**
-  * Uses `Marked.js` to render headings, bold/italic text, code blocks, lists, and tables.
-  * Sanitizes stray raw HTML tags (such as `<ul>`, `<li>`, and `<br>`) and wraps tables in a horizontally scrollable container (`.table-wrap`) so responses stay readable on mobile browsers.
-* **Workspace UX:** Includes a lightweight session sign-in modal, session ID tracking, a **New chat** reset, sidebar capability shortcuts, and a **Recent** prompt history list.
+> **Recruiter TL;DR:** Built to demonstrate practical AI automation and agent-routing engineering—connecting a responsive browser UI to an n8n webhook pipeline, handling PDF/image attachments client-side, and solving real-world LLM formatting bugs (raw HTML tags and broken mobile tables) without overcomplicating the stack.
 
 ---
 
-## Architecture Overview
+## What It Solves (Engineering Highlights)
+
+* **Multi-Route Webhook Orchestration:** Sends structured JSON payloads (`chatInput`, `userPrompt`, `fileName`, `imageBase64`, `imageMimeType`, `email`, `name`, `sessionId`) from the browser to an n8n webhook endpoint and normalizes responses across common fields (`reply`, `output`, `text`, `message`).
+* **Client-Side Attachment Pipeline:** Extracts text locally from PDFs via `PDF.js` (up to 25 pages / 20,000 characters), reads text/log/CSV/JSON files, and supports image uploads plus clipboard paste (`Ctrl+V`) with thumbnail previews.
+* **Markdown & Mobile Table Sanitization:** Combines `Marked.js` with a pre-render sanitizer that strips/normalizes stray raw HTML tags (`<ul>`, `<li>`, `<br>`, `<div>`, `<span>`, `<p>`) and wraps tables in `.table-wrap` for horizontal scrolling on phones.
+* **Workspace UX:** Includes a lightweight session modal, per-session IDs, **New chat** reset, sidebar capability prompts, and dynamic **Recent** history.
+
+---
+
+## System Architecture
 
 ```text
-[User Browser / Mobile (Vercel)]
-        │
-        ├── Client-side PDF extraction (PDF.js) & image/file preview
-        ├── Marked.js + HTML sanitizer for clean Markdown & table rendering
-        │
-        ▼  POST (JSON payload: chatInput, userPrompt, fileName, imageBase64, sessionId...)
-[Webhook Endpoint (ngrok tunnel -> n8n)]
-        │
-        ▼
-[n8n Workflow (AI Agent / Routing + Groq + SerpApi)]
-        │
-        ▼  JSON / Text response (reply / output / text / message, optional route & image)
-[Logos AI Chat UI]
++-------------------------------------------------------------------+
+|                        Browser / Mobile UI                        |
+|  - index.html (Vercel)                                            |
+|  - PDF.js text extraction & image preview (Ctrl+V / file picker)  |
+|  - Sanitizer + Marked.js + responsive .table-wrap rendering       |
++---------------------------------+---------------------------------+
+                                  | POST (JSON)
+                                  v
++-------------------------------------------------------------------+
+|                     HTTPS Tunnel (ngrok)                          |
+|  Default: [https://ongoing-dupe-immortal.ngrok-free.dev/webhook/](https://ongoing-dupe-immortal.ngrok-free.dev/webhook/)   |
+|           trap-ai-chat  (overridable via localStorage)            |
++---------------------------------+---------------------------------+
+                                  |
+                                  v
++-------------------------------------------------------------------+
+|                      n8n Backend Workflow                         |
+|  - Webhook Trigger -> Agent / Routing Logic                       |
+|  - Groq (LLM inference) + SerpApi (web search)                  |
+|  - JSON / text response (reply, optional route & image fields)    |
++-------------------------------------------------------------------+
